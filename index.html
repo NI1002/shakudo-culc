@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>シャクドウ確率計算機 | Shadowverse: Worlds Beyond</title>
+  <!-- Google Fonts: Inter（等幅数字向け） & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       1. デザイン変数（:root）
+       サイト全体の配色・余白・角丸を一元管理しています。
+       ここを書き換えるだけでサイト全体のテーマを一括変更できます。
+       ========================================================================== */
+    :root {
+      /* 背景色（ナイトメア基調のオブシディアン＆スレート） */
+      --bg-base: #0b0f19;
+      --bg-card: #131a2b;
+      --bg-card-inner: #192238;
+      --bg-hover: #212c47;
+
+      /* 枠線 */
+      --border-subtle: rgba(148, 163, 184, 0.15);
+      --border-strong: rgba(139, 92, 246, 0.45);
+
+      /* テキストカラー */
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      /* アクセントカラー */
+      --accent-violet: #8b5cf6;
+      --accent-violet-dark: #6d28d9;
+      --accent-violet-bg: rgba(139, 92, 246, 0.14);
+
+      /* 16点リーサル強調（アンバー／ゴールド） */
+      --accent-gold: #f59e0b;
+      --accent-gold-light: #fbbf24;
+      --accent-gold-bg: rgba(245, 158, 11, 0.12);
+      --accent-gold-border: rgba(245, 158, 11, 0.35);
+
+      /* 確定ライン・プラス差分（エメラルド） */
+      --accent-emerald: #10b981;
+      --accent-emerald-bg: rgba(16, 185, 129, 0.14);
+      --accent-emerald-border: rgba(16, 185, 129, 0.35);
+
+      /* 警告・マイナス差分（ローズ） */
+      --accent-rose: #f43f5e;
+      --accent-rose-bg: rgba(244, 63, 94, 0.14);
+      --accent-rose-border: rgba(244, 63, 94, 0.35);
+
+      /* 余白と角丸 */
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --space-card: 20px;
+      --gap-grid: 18px;
+    }
+
+    /* ==========================================================================
+       2. ベースリセット＆タイポグラフィ
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(139, 92, 246, 0.12), transparent 40%),
+        radial-gradient(circle at 85% 10%, rgba(245, 158, 11, 0.06), transparent 35%);
+      overflow-x: hidden;
+    }
+
+    /* 数字が変化しても横幅がガタつかない等幅数字設定 */
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================================================
+       3. ヘッダー
+       ========================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background-color: rgba(11, 15, 25, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .header-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--accent-violet), var(--accent-violet-dark));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(139, 92, 246, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .brand-subtitle {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
+
+    .reset-btn {
+      background-color: var(--bg-card-inner);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      min-height: 38px;
+    }
+
+    .reset-btn:hover {
+      background-color: var(--bg-hover);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .reset-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* ==========================================================================
+       4. メインレイアウト（モバイル1列 → PC 2列グリッド）
+       ========================================================================== */
+    .main-container {
+      flex: 1;
+      width: 100%;
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--gap-grid);
+      align-items: start;
+    }
+
+    @media (min-width: 860px) {
+      .main-container {
+        padding: 24px 20px;
+        grid-template-columns: 1fr 1.08fr;
+        gap: 22px;
+      }
+    }
+
+    .column-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-grid);
+    }
+
+    /* 共通カードパネル */
+    .panel {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: var(--space-card);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .panel-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .panel-hint {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       5. 軸モード切替タブ（1軸 / 2軸）
+       ========================================================================== */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background-color: var(--bg-base);
+      padding: 5px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .mode-tab {
+      min-height: 44px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .mode-tab:hover:not(.active) {
+      color: var(--text-primary);
+      background-color: rgba(255, 255, 255, 0.04);
+    }
+
+    .mode-tab.active {
+      background: linear-gradient(135deg, var(--accent-violet), var(--accent-violet-dark));
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(139, 92, 246, 0.4);
+    }
+
+    /* ==========================================================================
+       6. パラメータ入力ブロック（ステッパー + 数値 + スライダー）
+       ========================================================================== */
+    .controls-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .control-box {
+      background-color: var(--bg-card-inner);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      transition: border-color 0.2s ease;
+    }
+
+    .control-box:focus-within {
+      border-color: var(--border-strong);
+    }
+
+    .control-box.hidden {
+      display: none;
+    }
+
+    .control-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .control-label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .var-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background-color: var(--accent-violet-bg);
+      color: #c4b5fd;
+      border: 1px solid rgba(139, 92, 246, 0.25);
+    }
+
+    .quick-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      background-color: var(--bg-card);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      min-height: 28px;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--accent-violet);
+      color: var(--text-primary);
+    }
+
+    .pill-btn.active-pill {
+      background-color: var(--accent-violet-bg);
+      border-color: var(--accent-violet);
+      color: #ddd6fe;
+    }
+
+    .stepper-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .step-btn {
+      width: 46px;
+      height: 44px;
+      flex-shrink: 0;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 1.25rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.12s ease;
+      user-select: none;
+    }
+
+    .step-btn:hover {
+      background-color: var(--bg-hover);
+      border-color: var(--accent-violet);
+    }
+
+    .step-btn:active {
+      transform: scale(0.94);
+    }
+
+    .num-input-wrap {
+      position: relative;
+      flex: 1;
+    }
+
+    .num-input {
+      width: 100%;
+      height: 44px;
+      background-color: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 1.15rem;
+      font-weight: 800;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .num-input:focus {
+      border-color: var(--accent-violet);
+    }
+
+    /* ブラウザ既定のスピン矢印を非表示 */
+    .num-input::-webkit-inner-spin-button,
+    .num-input::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .num-input {
+      -moz-appearance: textfield;
+    }
+
+    .num-unit {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    /* カスタムレンジスライダー */
+    .range-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--bg-base);
+      outline: none;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .range-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent-violet);
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .range-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+    }
+
+    .range-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent-violet);
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       7. 自動集計サマリー＆確定ラインステータス
+       ========================================================================== */
+    .summary-strip {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .summary-metrics {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .summary-item {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .summary-label {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .summary-value {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 700;
+      width: 100%;
+    }
+
+    .status-badge.deterministic {
+      background-color: var(--accent-emerald-bg);
+      color: #34d399;
+      border: 1px solid var(--accent-emerald-border);
+    }
+
+    .status-badge.pending {
+      background-color: var(--accent-violet-bg);
+      color: #c4b5fd;
+      border: 1px solid rgba(139, 92, 246, 0.3);
+    }
+
+    .status-badge.warning {
+      background-color: var(--accent-rose-bg);
+      color: #fda4af;
+      border: 1px solid var(--accent-rose-border);
+    }
+
+    /* ==========================================================================
+       8. メイン結果表示（4回全成功KPI ＋ 3指標グリッド）
+       ========================================================================== */
+    .hero-kpi-card {
+      background: linear-gradient(145deg, #182036 0%, #131a2b 65%, #1d1730 100%);
+      border: 1px solid var(--accent-gold-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-card);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-kpi-card::before {
+      content: '';
+      position: absolute;
+      top: -40px;
+      right: -40px;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.16), transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .hero-label {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--accent-gold-light);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lethal-chip {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background-color: var(--accent-gold-bg);
+      color: var(--accent-gold-light);
+      border: 1px solid var(--accent-gold-border);
+    }
+
+    .hero-number-row {
+      display: flex;
+      align-items: baseline;
+      gap: 3px;
+      margin: 4px 0 14px;
+    }
+
+    .hero-int {
+      font-size: 3.1rem;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+    }
+
+    .hero-dec {
+      font-size: 1.65rem;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--accent-gold-light);
+    }
+
+    .hero-unit {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-left: 2px;
+    }
+
+    /* サブ3指標（1回成功・期待ダメージ・3回以上成功） */
+    .sub-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .sub-kpi-box {
+      background-color: rgba(11, 15, 25, 0.55);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 10px;
+    }
+
+    .sub-kpi-label {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+      line-height: 1.3;
+    }
+
+    .sub-kpi-val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       9. 実戦判断サポート（Tactical Comparison Strip）
+       ========================================================================== */
+    .tactical-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 520px) {
+      .tactical-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .tactical-card {
+      background-color: var(--bg-card-inner);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .tactical-title {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .tactical-values {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tactical-prob {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .delta-pill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .delta-pill.pos {
+      background-color: var(--accent-emerald-bg);
+      color: #34d399;
+    }
+
+    .delta-pill.neg {
+      background-color: var(--accent-rose-bg);
+      color: #fda4af;
+    }
+
+    .delta-pill.neutral {
+      background-color: rgba(148, 163, 184, 0.12);
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       10. 成功回数（0〜4回）ダメージ確率バー
+       ========================================================================== */
+    .dist-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .dist-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .dist-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+    }
+
+    .dist-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dmg-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 78px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background-color: var(--bg-card-inner);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .dmg-tag.top-tier {
+      background-color: var(--accent-gold-bg);
+      color: var(--accent-gold-light);
+      border-color: var(--accent-gold-border);
+    }
+
+    .dmg-tag.mid-tier {
+      background-color: var(--accent-violet-bg);
+      color: #ddd6fe;
+      border-color: rgba(139, 92, 246, 0.3);
+    }
+
+    .dist-pct {
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .dist-cum {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background-color: var(--bg-base);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background-color: var(--accent-violet);
+      transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .bar-fill.gold {
+      background: linear-gradient(90deg, var(--accent-gold), var(--accent-gold-light));
+    }
+
+    .bar-fill.muted {
+      background-color: #475569;
+    }
+
+    /* ==========================================================================
+       11. 折りたたみ式：計算式と仕様メモ
+       ========================================================================== */
+    details.formula-panel {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    details.formula-panel summary {
+      padding: 15px var(--space-card);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+      transition: color 0.15s ease;
+    }
+
+    details.formula-panel summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.formula-panel summary:hover {
+      color: var(--text-primary);
+    }
+
+    .chevron-icon {
+      transition: transform 0.2s ease;
+    }
+
+    details.formula-panel[open] .chevron-icon {
+      transform: rotate(180deg);
+    }
+
+    .formula-body {
+      padding: 0 var(--space-card) var(--space-card);
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 14px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .formula-code {
+      background-color: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.76rem;
+      color: #c4b5fd;
+      overflow-x: auto;
+      line-height: 1.6;
+    }
+
+    .formula-notes {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       12. フッター
+       ========================================================================== */
+    .app-footer {
+      max-width: 1060px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 14px 16px 24px;
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ヘッダー -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <!-- ナイトメア風クリスタル／カードアイコン -->
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 19 9 12 22 5 9 12 2" />
+            <line x1="5" y1="9" x2="19" y2="9" />
+            <line x1="12" y1="2" x2="12" y2="22" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">シャクドウ確率計算機</h1>
+          <p class="brand-subtitle">Shadowverse: Worlds Beyond リーサル・期待値シミュレーター</p>
+        </div>
+      </div>
+
+      <button type="button" id="reset-btn" class="reset-btn">初期値に戻す</button>
+    </div>
+  </header>
+
+  <!-- メイン2カラムコンテナ -->
+  <main class="main-container">
+
+    <!-- 左カラム：モード選択 ＆ パラメータ入力 -->
+    <div class="column-stack">
+      <section class="panel" aria-label="デッキ・手札条件入力">
+        <div class="panel-header">
+          <h2 class="panel-title">構築・盤面条件</h2>
+          <span class="panel-hint">戻し後総数 N = 軸 + ハズレ</span>
+        </div>
+
+        <!-- 1. 軸モード切替タブ -->
+        <div class="mode-tabs" role="tablist" aria-label="軸の種類数">
+          <button
+            type="button"
+            role="tab"
+            id="tab-1axis"
+            class="mode-tab active"
+            aria-selected="true"
+            data-mode="1axis"
+          >
+            1軸（単一軸）
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-2axis"
+            class="mode-tab"
+            aria-selected="false"
+            data-mode="2axis"
+          >
+            2軸（2種類軸）
+          </button>
+        </div>
+
+        <!-- 2. 入力コントロール群 -->
+        <div class="controls-list">
+
+          <!-- 手札枚数 X -->
+          <div class="control-box">
+            <div class="control-top">
+              <label for="input-x" class="control-label">
+                <span>手札枚数</span>
+                <span class="var-tag">X</span>
+              </label>
+              <div class="quick-pills" aria-label="手札枚数プリセット">
+                <button type="button" class="pill-btn hand-preset" data-x="8">8枚</button>
+                <button type="button" class="pill-btn hand-preset" data-x="7">7枚</button>
+                <button type="button" class="pill-btn hand-preset" data-x="6">6枚</button>
+              </div>
+            </div>
+
+            <div class="stepper-row">
+              <button type="button" class="step-btn" data-target="x" data-delta="-1" aria-label="手札枚数を1減らす">−</button>
+              <div class="num-input-wrap">
+                <input type="number" id="input-x" class="num-input num" inputmode="numeric" min="1" max="9" value="8">
+                <span class="num-unit">枚</span>
+              </div>
+              <button type="button" class="step-btn" data-target="x" data-delta="1" aria-label="手札枚数を1増やす">＋</button>
+            </div>
+
+            <input type="range" id="slider-x" class="range-slider" min="1" max="9" value="8" aria-label="手札枚数スライダー">
+          </div>
+
+          <!-- 軸①の枚数 K1 -->
+          <div class="control-box">
+            <div class="control-top">
+              <label for="input-k1" class="control-label">
+                <span>軸①の枚数</span>
+                <span class="var-tag">K1</span>
+              </label>
+              <span id="k1-share-text" class="panel-hint num">構成比: 64.0%</span>
+            </div>
+
+            <div class="stepper-row">
+              <button type="button" class="step-btn" data-target="k1" data-delta="-1" aria-label="軸1の枚数を1減らす">−</button>
+              <div class="num-input-wrap">
+                <input type="number" id="input-k1" class="num-input num" inputmode="numeric" min="0" max="40" value="16">
+                <span class="num-unit">枚</span>
+              </div>
+              <button type="button" class="step-btn" data-target="k1" data-delta="1" aria-label="軸1の枚数を1増やす">＋</button>
+            </div>
+
+            <input type="range" id="slider-k1" class="range-slider" min="0" max="40" value="16" aria-label="軸1の枚数スライダー">
+          </div>
+
+          <!-- 軸②の枚数 K2（2軸モード時のみ表示） -->
+          <div id="control-k2-box" class="control-box hidden">
+            <div class="control-top">
+              <label for="input-k2" class="control-label">
+                <span>軸②の枚数</span>
+                <span class="var-tag">K2</span>
+              </label>
+              <div class="quick-pills">
+                <button type="button" id="sync-k2-btn" class="pill-btn">軸①と同数</button>
+              </div>
+            </div>
+
+            <div class="stepper-row">
+              <button type="button" class="step-btn" data-target="k2" data-delta="-1" aria-label="軸2の枚数を1減らす">−</button>
+              <div class="num-input-wrap">
+                <input type="number" id="input-k2" class="num-input num" inputmode="numeric" min="0" max="40" value="10">
+                <span class="num-unit">枚</span>
+              </div>
+              <button type="button" class="step-btn" data-target="k2" data-delta="1" aria-label="軸2の枚数を1増やす">＋</button>
+            </div>
+
+            <input type="range" id="slider-k2" class="range-slider" min="0" max="40" value="10" aria-label="軸2の枚数スライダー">
+          </div>
+
+          <!-- ハズレカードの枚数 M -->
+          <div class="control-box">
+            <div class="control-top">
+              <label for="input-m" class="control-label">
+                <span>ハズレカードの枚数</span>
+                <span class="var-tag">M</span>
+              </label>
+              <span id="m-limit-hint" class="panel-hint num">確定ライン: 4枚以下</span>
+            </div>
+
+            <div class="stepper-row">
+              <button type="button" class="step-btn" data-target="m" data-delta="-1" aria-label="ハズレ枚数を1減らす">−</button>
+              <div class="num-input-wrap">
+                <input type="number" id="input-m" class="num-input num" inputmode="numeric" min="0" max="40" value="9">
+                <span class="num-unit">枚</span>
+              </div>
+              <button type="button" class="step-btn" data-target="m" data-delta="1" aria-label="ハズレ枚数を1増やす">＋</button>
+            </div>
+
+            <input type="range" id="slider-m" class="range-slider" min="0" max="40" value="9" aria-label="ハズレ枚数スライダー">
+          </div>
+
+        </div>
+
+        <!-- 3. 自動集計サマリー ＆ 確定ライン判定 -->
+        <div class="summary-strip" aria-live="polite">
+          <div class="summary-metrics">
+            <div class="summary-item">
+              <span class="summary-label">戻し後デッキ総数 N:</span>
+              <span id="total-n-val" class="summary-value num">25 枚</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">ハズレ比率 q:</span>
+              <span id="dud-ratio-val" class="summary-value num">36.0%</span>
+            </div>
+          </div>
+
+          <div id="status-badge" class="status-badge pending">
+            確定ライン（ハズレ4枚以下）まで あと 5 枚
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 右カラム：計算結果KPI・実戦比較・ダメージ分布・数式 -->
+    <div class="column-stack">
+
+      <!-- 4. メインKPIカード（4回全成功確率 ＝ 16点リーサル率） -->
+      <section class="hero-kpi-card" aria-live="polite" aria-label="シャクドウ成功確率サマリー">
+        <div class="hero-top">
+          <span class="hero-label">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
+            </svg>
+            4回全成功確率（p⁴）
+          </span>
+          <span class="lethal-chip">16点リーサル率</span>
+        </div>
+
+        <div class="hero-number-row num">
+          <span id="kpi-p4-int" class="hero-int">73</span>
+          <span id="kpi-p4-dec" class="hero-dec">.18</span>
+          <span class="hero-unit">%</span>
+        </div>
+
+        <div class="sub-kpi-grid">
+          <div class="sub-kpi-box">
+            <div class="sub-kpi-label">1回成功確率 (p)</div>
+            <div id="kpi-p1" class="sub-kpi-val num">92.49%</div>
+          </div>
+          <div class="sub-kpi-box">
+            <div class="sub-kpi-label">期待ダメージ (16p)</div>
+            <div id="kpi-ev" class="sub-kpi-val num">14.80 点</div>
+          </div>
+          <div class="sub-kpi-box">
+            <div class="sub-kpi-label">3回以上 (12点+)</div>
+            <div id="kpi-p3plus" class="sub-kpi-val num">96.95%</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. 実戦判断サポート（Tactical Comparison Strip） -->
+      <section class="panel" aria-label="実戦判断サポート">
+        <div class="panel-header">
+          <h2 class="panel-title">実戦判断サポート（4回全成功の変化）</h2>
+          <span class="panel-hint">1手動いた時の差分</span>
+        </div>
+
+        <div class="tactical-grid">
+          <div class="tactical-card">
+            <div class="tactical-title">ハズレを1枚減らした場合（手札維持）</div>
+            <div class="tactical-values">
+              <span id="tac-dud-prob" class="tactical-prob num">85.32%</span>
+              <span id="tac-dud-delta" class="delta-pill pos num">+12.1pt</span>
+            </div>
+          </div>
+
+          <div class="tactical-card">
+            <div class="tactical-title">手札が1枚減った場合（X − 1）</div>
+            <div class="tactical-values">
+              <span id="tac-hand-prob" class="tactical-prob num">56.17%</span>
+              <span id="tac-hand-delta" class="delta-pill neg num">-17.0pt</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. 成功回数（0〜4回）ダメージ内訳 -->
+      <section class="panel" aria-label="成功回数ごとのダメージ確率">
+        <div class="panel-header">
+          <h2 class="panel-title">4回判定のダメージ内訳</h2>
+          <span class="panel-hint">独立4試行（4点 × 成功回数）</span>
+        </div>
+
+        <div id="dist-list" class="dist-list">
+          <!-- JSで5行（4回・3回・2回・1回・0回）を描画 -->
+        </div>
+      </section>
+
+      <!-- 7. 折りたたみ式：計算式と仕様メモ -->
+      <details class="formula-panel">
+        <summary>
+          <span>計算式と仕様メモ（超幾何分布モデル）</span>
+          <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </summary>
+        <div class="formula-body">
+          <div id="formula-live-box" class="formula-code num">
+            <!-- JSで現在のパラメータを代入した数式を表示 -->
+          </div>
+          <ul class="formula-notes">
+            <li>シャクドウのファンファーレ／進化時の「手札をすべてデッキに戻して同数引く」挙動を非復元抽出（超幾何分布）で厳密計算しています。</li>
+            <li>1軸は「軸①を4枚以上引く確率」、2軸は「軸①を4枚以上 または 軸②を4枚以上引く確率」を1回成功確率 p とし、独立4回試行（p⁴）を算出しています。</li>
+          </ul>
+        </div>
+      </details>
+
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    Shakudou Probability Calculator — Hypergeometric Simulation Tool
+  </footer>
+
+  <script>
+    /**
+     * 組み合わせ数 nCk を計算する関数
+     * 階乗によるオーバーフローを防ぐため、乗除算を1ステップずつ交互に実行します。
+     */
+    function combinations(n, k) {
+      if (k < 0 || k > n) return 0;
+      if (k === 0 || k === n) return 1;
+      if (k > n / 2) k = n - k;
+
+      let result = 1;
+      for (let i = 1; i <= k; i++) {
+        result = (result * (n - i + 1)) / i;
+      }
+      return result;
+    }
+
+    /**
+     * シャクドウ1回あたりの成功確率 p を厳密計算する関数
+     * @param {'1axis'|'2axis'} mode - 1軸または2軸
+     * @param {number} x - 引く手札枚数 X
+     * @param {number} k1 - 軸①の枚数
+     * @param {number} k2 - 軸②の枚数（1軸時は無視）
+     * @param {number} m - ハズレカードの枚数
+     * @returns {number|null} 成功確率 p (0〜1)、または条件不正(N < X)時 null
+     */
+    function calcSingleSuccessProb(mode, x, k1, k2, m) {
+      const effectiveK2 = mode === '2axis' ? k2 : 0;
+      const n = k1 + effectiveK2 + m;
+
+      // デッキ総数が手札枚数より少ない場合は計算不可
+      if (n < x || x <= 0) {
+        return null;
+      }
+
+      const totalWays = combinations(n, x);
+      if (totalWays === 0) return null;
+
+      let successWays = 0;
+
+      if (mode === '1axis') {
+        // 1軸：軸①を a >= 4 枚引くパターンの合計
+        const maxA = Math.min(k1, x);
+        for (let a = 4; a <= maxA; a++) {
+          const c = x - a; // ハズレ枚数
+          if (c >= 0 && c <= m) {
+            successWays += combinations(k1, a) * combinations(m, c);
+          }
+        }
+      } else {
+        // 2軸：軸①を a >= 4 枚 または 軸②を b >= 4 枚引くパターンの合計
+        const maxA = Math.min(k1, x);
+        for (let a = 0; a <= maxA; a++) {
+          const maxB = Math.min(k2, x - a);
+          for (let b = 0; b <= maxB; b++) {
+            const c = x - a - b; // ハズレ枚数
+            if (c >= 0 && c <= m) {
+              if (a >= 4 || b >= 4) {
+                successWays += combinations(k1, a) * combinations(k2, b) * combinations(m, c);
+              }
+            }
+          }
+        }
+      }
+
+      const p = successWays / totalWays;
+      return Math.max(0, Math.min(1, p));
+    }
+
+    // 初期状態定義（モードごとに前回の入力値を保持）
+    const DEFAULT_STATE = {
+      mode: '1axis',
+      x: 8,
+      '1axis': { k1: 16, m: 9 },
+      '2axis': { k1: 12, k2: 10, m: 3 }
+    };
+
+    const state = {
+      mode: DEFAULT_STATE.mode,
+      x: DEFAULT_STATE.x,
+      '1axis': { ...DEFAULT_STATE['1axis'] },
+      '2axis': { ...DEFAULT_STATE['2axis'] }
+    };
+
+    // DOM要素キャッシュ
+    const el = {
+      tab1Axis: document.getElementById('tab-1axis'),
+      tab2Axis: document.getElementById('tab-2axis'),
+      resetBtn: document.getElementById('reset-btn'),
+
+      inputX: document.getElementById('input-x'),
+      sliderX: document.getElementById('slider-x'),
+      handPresets: document.querySelectorAll('.hand-preset'),
+
+      inputK1: document.getElementById('input-k1'),
+      sliderK1: document.getElementById('slider-k1'),
+      k1ShareText: document.getElementById('k1-share-text'),
+
+      controlK2Box: document.getElementById('control-k2-box'),
+      inputK2: document.getElementById('input-k2'),
+      sliderK2: document.getElementById('slider-k2'),
+      syncK2Btn: document.getElementById('sync-k2-btn'),
+
+      inputM: document.getElementById('input-m'),
+      sliderM: document.getElementById('slider-m'),
+      mLimitHint: document.getElementById('m-limit-hint'),
+
+      totalNVal: document.getElementById('total-n-val'),
+      dudRatioVal: document.getElementById('dud-ratio-val'),
+      statusBadge: document.getElementById('status-badge'),
+
+      kpiP4Int: document.getElementById('kpi-p4-int'),
+      kpiP4Dec: document.getElementById('kpi-p4-dec'),
+      kpiP1: document.getElementById('kpi-p1'),
+      kpiEv: document.getElementById('kpi-ev'),
+      kpiP3Plus: document.getElementById('kpi-p3plus'),
+
+      tacDudProb: document.getElementById('tac-dud-prob'),
+      tacDudDelta: document.getElementById('tac-dud-delta'),
+      tacHandProb: document.getElementById('tac-hand-prob'),
+      tacHandDelta: document.getElementById('tac-hand-delta'),
+
+      distList: document.getElementById('dist-list'),
+      formulaLiveBox: document.getElementById('formula-live-box'),
+      stepBtns: document.querySelectorAll('.step-btn')
+    };
+
+    /**
+     * 現在のモードの入力値をクランプして更新
+     */
+    function updateValues(patch) {
+      if (patch.x !== undefined && Number.isFinite(patch.x)) {
+        state.x = Math.max(1, Math.min(9, Math.floor(patch.x)));
+      }
+      const current = state[state.mode];
+      if (patch.k1 !== undefined && Number.isFinite(patch.k1)) {
+        current.k1 = Math.max(0, Math.min(40, Math.floor(patch.k1)));
+      }
+      if (patch.k2 !== undefined && Number.isFinite(patch.k2) && state.mode === '2axis') {
+        current.k2 = Math.max(0, Math.min(40, Math.floor(patch.k2)));
+      }
+      if (patch.m !== undefined && Number.isFinite(patch.m)) {
+        current.m = Math.max(0, Math.min(40, Math.floor(patch.m)));
+      }
+    }
+
+    /**
+     * 画面全体の再計算と描画更新
+     */
+    function render() {
+      const mode = state.mode;
+      const x = state.x;
+      const { k1, m } = state[mode];
+      const k2 = mode === '2axis' ? state['2axis'].k2 : 0;
+      const n = k1 + k2 + m;
+
+      // 1. タブと2軸入力欄の表示切替
+      const is2Axis = mode === '2axis';
+      el.tab1Axis.classList.toggle('active', !is2Axis);
+      el.tab1Axis.setAttribute('aria-selected', String(!is2Axis));
+      el.tab2Axis.classList.toggle('active', is2Axis);
+      el.tab2Axis.setAttribute('aria-selected', String(is2Axis));
+      el.controlK2Box.classList.toggle('hidden', !is2Axis);
+
+      // 2. 入力フィールドとスライダー同期
+      el.inputX.value = x;
+      el.sliderX.value = x;
+      el.handPresets.forEach((btn) => {
+        btn.classList.toggle('active-pill', Number(btn.dataset.x) === x);
+      });
+
+      el.inputK1.value = k1;
+      el.sliderK1.value = k1;
+      const k1Share = n > 0 ? ((k1 / n) * 100).toFixed(1) : '0.0';
+      el.k1ShareText.textContent = `構成比: ${k1Share}%`;
+
+      if (is2Axis) {
+        el.inputK2.value = k2;
+        el.sliderK2.value = k2;
+      }
+
+      el.inputM.value = m;
+      el.sliderM.value = m;
+
+      // 確定ラインの理論上限（1軸: X-4, 2軸: X-7）
+      const detLimit = is2Axis ? x - 7 : x - 4;
+      el.mLimitHint.textContent = detLimit >= 0
+        ? `確定ライン: ${detLimit}枚以下`
+        : `確定ライン: なし（${is2Axis ? 'X≥7' : 'X≥4'}必要）`;
+
+      // 3. サマリー表示
+      el.totalNVal.textContent = `${n} 枚`;
+      const qPct = n > 0 ? ((m / n) * 100).toFixed(1) : '0.0';
+      el.dudRatioVal.textContent = `${qPct}%`;
+
+      // 4. 確率計算
+      const p1 = calcSingleSuccessProb(mode, x, k1, k2, m);
+
+      // エッジケース：N < X の場合
+      if (p1 === null) {
+        el.statusBadge.className = 'status-badge warning';
+        el.statusBadge.textContent = `⚠ 戻し後総数 N（${n}枚）が手札枚数 X（${x}枚）未満のため計算できません`;
+
+        el.kpiP4Int.textContent = '--';
+        el.kpiP4Dec.textContent = '.-';
+        el.kpiP1.textContent = '--.-%';
+        el.kpiEv.textContent = '--.- 点';
+        el.kpiP3Plus.textContent = '--.-%';
+
+        el.tacDudProb.textContent = '--.-%';
+        el.tacDudDelta.className = 'delta-pill neutral num';
+        el.tacDudDelta.textContent = '—';
+        el.tacHandProb.textContent = '--.-%';
+        el.tacHandDelta.className = 'delta-pill neutral num';
+        el.tacHandDelta.textContent = '—';
+
+        renderDistribution(null);
+        renderFormula(mode, x, k1, k2, m, n, null);
+        return;
+      }
+
+      // 正常計算時：4回独立試行の確率
+      const p4 = Math.pow(p1, 4);
+      const p3 = 4 * Math.pow(p1, 3) * (1 - p1);
+      const p3Plus = Math.min(1, p4 + p3);
+      const ev = 16 * p1;
+
+      // 確定ラインステータスバッジ更新
+      if (p1 >= 1 - 1e-12) {
+        el.statusBadge.className = 'status-badge deterministic';
+        el.statusBadge.textContent = '✓ 確定16点ライン（4回全成功 100.0%）';
+      } else if (p1 <= 1e-12) {
+        el.statusBadge.className = 'status-badge warning';
+        el.statusBadge.textContent = '✕ 成功確率 0%（手札内に4枚揃いません）';
+      } else if (detLimit >= 0) {
+        const diff = m - detLimit;
+        el.statusBadge.className = 'status-badge pending';
+        el.statusBadge.textContent = `確定ライン（ハズレ${detLimit}枚以下）まで あと ${diff} 枚`;
+      } else {
+        el.statusBadge.className = 'status-badge pending';
+        el.statusBadge.textContent = `手札${x}枚では確定ラインなし（${is2Axis ? 'X≥7' : 'X≥4'}で確定圏あり）`;
+      }
+
+      // KPI表示更新
+      const p4Str = (p4 * 100).toFixed(2);
+      const [intPart, decPart] = p4Str.split('.');
+      el.kpiP4Int.textContent = intPart;
+      el.kpiP4Dec.textContent = `.${decPart}`;
+      el.kpiP1.textContent = `${(p1 * 100).toFixed(2)}%`;
+      el.kpiEv.textContent = `${ev.toFixed(2)} 点`;
+      el.kpiP3Plus.textContent = `${(p3Plus * 100).toFixed(2)}%`;
+
+      // 5. 実戦判断サポート（Tactical Comparison Strip）
+      renderTacticalComparison(mode, x, k1, k2, m, n, p4);
+
+      // 6. ダメージ分布バー描画
+      renderDistribution(p1);
+
+      // 7. 計算式プレビュー描画
+      renderFormula(mode, x, k1, k2, m, n, p1);
+    }
+
+    /**
+     * 実戦判断サポート（ハズレ-1枚 / 手札-1枚）の差分カードを更新
+     */
+    function renderTacticalComparison(mode, x, k1, k2, m, n, baseP4) {
+      // ケースA：ハズレを1枚減らした場合（手札枚数 X は維持）
+      if (m <= 0) {
+        el.tacDudProb.textContent = 'ハズレ0枚';
+        el.tacDudDelta.className = 'delta-pill neutral num';
+        el.tacDudDelta.textContent = '上限';
+      } else if (n - 1 < x) {
+        el.tacDudProb.textContent = '山札不足';
+        el.tacDudDelta.className = 'delta-pill neutral num';
+        el.tacDudDelta.textContent = 'N−1 < X';
+      } else {
+        const pNext = calcSingleSuccessProb(mode, x, k1, k2, m - 1);
+        const p4Next = Math.pow(pNext, 4);
+        const deltaPt = (p4Next - baseP4) * 100;
+        el.tacDudProb.textContent = `${(p4Next * 100).toFixed(2)}%`;
+        applyDeltaBadge(el.tacDudDelta, deltaPt);
+      }
+
+      // ケースB：手札が1枚減った場合（X - 1）
+      if (x <= 1) {
+        el.tacHandProb.textContent = '手札1枚';
+        el.tacHandDelta.className = 'delta-pill neutral num';
+        el.tacHandDelta.textContent = '下限';
+      } else {
+        const pNext = calcSingleSuccessProb(mode, x - 1, k1, k2, m);
+        const p4Next = Math.pow(pNext, 4);
+        const deltaPt = (p4Next - baseP4) * 100;
+        el.tacHandProb.textContent = `${(p4Next * 100).toFixed(2)}%`;
+        applyDeltaBadge(el.tacHandDelta, deltaPt);
+      }
+    }
+
+    function applyDeltaBadge(badgeEl, deltaPt) {
+      const rounded = Number(deltaPt.toFixed(1));
+      if (rounded > 0) {
+        badgeEl.className = 'delta-pill pos num';
+        badgeEl.textContent = `+${rounded.toFixed(1)}pt`;
+      } else if (rounded < 0) {
+        badgeEl.className = 'delta-pill neg num';
+        badgeEl.textContent = `${rounded.toFixed(1)}pt`;
+      } else {
+        badgeEl.className = 'delta-pill neutral num';
+        badgeEl.textContent = '±0.0pt';
+      }
+    }
+
+    /**
+     * 0〜4回成功（0〜16点）の分布バーを描画
+     */
+    function renderDistribution(p1) {
+      const counts = [4, 3, 2, 1, 0];
+      const binomCoeff = [1, 4, 6, 4, 1]; // 4C4, 4C3, 4C2, 4C1, 4C0
+
+      if (p1 === null) {
+        el.distList.innerHTML = counts.map((k) => `
+          <div class="dist-row">
+            <div class="dist-meta">
+              <div class="dist-left">
+                <span class="dmg-tag">${k}回 (${k * 4}点)</span>
+                <span class="dist-pct num">--.-%</span>
+              </div>
+              <span class="dist-cum num">—</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width: 0%"></div></div>
+          </div>
+        `).join('');
+        return;
+      }
+
+      let cumulative = 0;
+      const rowsHtml = counts.map((k, idx) => {
+        const prob = binomCoeff[idx] * Math.pow(p1, k) * Math.pow(1 - p1, 4 - k);
+        const safeProb = Math.max(0, Math.min(1, prob));
+        cumulative = Math.min(1, cumulative + safeProb);
+
+        const pct = safeProb * 100;
+        const cumPct = cumulative * 100;
+
+        let tagClass = 'dmg-tag';
+        let fillClass = 'bar-fill';
+        if (k === 4) {
+          tagClass += ' top-tier';
+          fillClass += ' gold';
+        } else if (k === 3) {
+          tagClass += ' mid-tier';
+        } else if (k === 0) {
+          fillClass += ' muted';
+        }
+
+        const cumLabel = k === 0
+          ? '全体: 100.0%'
+          : `${k * 4}点以上: ${cumPct.toFixed(2)}%`;
+
+        return `
+          <div class="dist-row">
+            <div class="dist-meta">
+              <div class="dist-left">
+                <span class="${tagClass} num">${k}回 (${k * 4}点)</span>
+                <span class="dist-pct num">${pct.toFixed(2)}%</span>
+              </div>
+              <span class="dist-cum num">${cumLabel}</span>
+            </div>
+            <div class="bar-track">
+              <div class="${fillClass}" style="width: ${pct > 0 ? Math.max(pct, 0.8) : 0}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      el.distList.innerHTML = rowsHtml;
+    }
+
+    /**
+     * 折りたたみパネル内の数式テキストを現在値で更新
+     */
+    function renderFormula(mode, x, k1, k2, m, n, p1) {
+      if (p1 === null) {
+        el.formulaLiveBox.textContent = `現在の条件: N = ${n} < X = ${x}（計算対象外）`;
+        return;
+      }
+
+      const p1Pct = (p1 * 100).toFixed(2);
+      const p4Pct = (Math.pow(p1, 4) * 100).toFixed(2);
+
+      if (mode === '1axis') {
+        el.formulaLiveBox.innerHTML =
+          `[1軸モード] N = K1(${k1}) + M(${m}) = ${n}, X = ${x}<br>` +
+          `p = Σ_{a=4..${Math.min(k1, x)}} C(${k1}, a) × C(${m}, ${x}−a) / C(${n}, ${x}) = ${p1Pct}%<br>` +
+          `4回全成功(16点) = (${p1.toFixed(4)})⁴ = ${p4Pct}%`;
+      } else {
+        el.formulaLiveBox.innerHTML =
+          `[2軸モード] N = K1(${k1}) + K2(${k2}) + M(${m}) = ${n}, X = ${x}<br>` +
+          `p = Σ_{a≥4 または b≥4} C(${k1}, a) × C(${k2}, b) × C(${m}, ${x}−a−b) / C(${n}, ${x}) = ${p1Pct}%<br>` +
+          `4回全成功(16点) = (${p1.toFixed(4)})⁴ = ${p4Pct}%`;
+      }
+    }
+
+    /**
+     * イベントリスナー登録
+     */
+    function initEvents() {
+      // モードタブ切替
+      [el.tab1Axis, el.tab2Axis].forEach((tab) => {
+        tab.addEventListener('click', () => {
+          state.mode = tab.dataset.mode;
+          render();
+        });
+      });
+
+      // 手札枚数クイックプリセット（8枚 / 7枚 / 6枚）
+      el.handPresets.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          updateValues({ x: Number(btn.dataset.x) });
+          render();
+        });
+      });
+
+      // 軸②を軸①と同数にするボタン
+      el.syncK2Btn.addEventListener('click', () => {
+        updateValues({ k2: state['2axis'].k1 });
+        render();
+      });
+
+      // − / ＋ ステッパーボタン
+      el.stepBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.target;
+          const delta = Number(btn.dataset.delta);
+          if (target === 'x') {
+            updateValues({ x: state.x + delta });
+          } else {
+            updateValues({ [target]: state[state.mode][target] + delta });
+          }
+          render();
+        });
+      });
+
+      // スライダー入力
+      el.sliderX.addEventListener('input', (e) => {
+        updateValues({ x: Number(e.target.value) });
+        render();
+      });
+      el.sliderK1.addEventListener('input', (e) => {
+        updateValues({ k1: Number(e.target.value) });
+        render();
+      });
+      el.sliderK2.addEventListener('input', (e) => {
+        updateValues({ k2: Number(e.target.value) });
+        render();
+      });
+      el.sliderM.addEventListener('input', (e) => {
+        updateValues({ m: Number(e.target.value) });
+        render();
+      });
+
+      // 数値直接入力
+      const bindNumberInput = (inputEl, key) => {
+        inputEl.addEventListener('input', (e) => {
+          const val = parseInt(e.target.value, 10);
+          if (!Number.isNaN(val)) {
+            updateValues({ [key]: val });
+            render();
+          }
+        });
+        inputEl.addEventListener('blur', () => {
+          const val = parseInt(inputEl.value, 10);
+          updateValues({ [key]: Number.isNaN(val) ? 0 : val });
+          render();
+        });
+      };
+
+      bindNumberInput(el.inputX, 'x');
+      bindNumberInput(el.inputK1, 'k1');
+      bindNumberInput(el.inputK2, 'k2');
+      bindNumberInput(el.inputM, 'm');
+
+      // リセットボタン
+      el.resetBtn.addEventListener('click', () => {
+        state.mode = DEFAULT_STATE.mode;
+        state.x = DEFAULT_STATE.x;
+        state['1axis'] = { ...DEFAULT_STATE['1axis'] };
+        state['2axis'] = { ...DEFAULT_STATE['2axis'] };
+        render();
+      });
+    }
+
+    // 初期化実行
+    initEvents();
+    render();
+  </script>
+</body>
+</html>
