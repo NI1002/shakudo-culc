@@ -19,7 +19,6 @@
     <div class="header-inner">
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">
-          <!-- ナイトメア風クリスタル／カードアイコン -->
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="12 2 19 9 12 22 5 9 12 2" />
             <line x1="5" y1="9" x2="19" y2="9" />
@@ -190,15 +189,13 @@
       </section>
     </div>
 
-    <!-- 右カラム：計算結果KPI・実戦比較・ダメージ分布・数式 -->
+    <!-- 右カラム：計算結果KPI・実戦比較・ダメージ分布・グラフ・数式 -->
     <div class="column-stack">
 
       <!-- 4. メインKPIカード（4回全成功確率 ＝ 16点リーサル率） -->
       <section class="hero-kpi-card" aria-live="polite" aria-label="シャクドウ成功確率サマリー">
         <div class="hero-top">
-          <span class="hero-label">
-            4回全成功確率（p⁴）
-          </span>
+          <span class="hero-label">4回全成功確率（p⁴）</span>
           <span class="lethal-chip">16点リーサル率</span>
         </div>
 
@@ -262,7 +259,59 @@
         </div>
       </section>
 
-      <!-- 7. 折りたたみ式：計算式と仕様メモ -->
+      <!-- 7. 確率推移グラフ（手札固定 / カード内訳固定） -->
+      <section class="panel" aria-label="確率推移グラフ">
+        <div class="panel-header">
+          <h2 class="panel-title">条件別 確率推移グラフ</h2>
+          <span id="graph-fix-summary" class="panel-hint num">固定: 軸① 16枚 / ハズレ 9枚</span>
+        </div>
+
+        <!-- 固定条件の切替タブ -->
+        <div class="graph-tabs" role="tablist" aria-label="固定するパラメータ">
+          <button
+            type="button"
+            role="tab"
+            id="graph-tab-cards"
+            class="graph-tab active"
+            aria-selected="true"
+            data-graph-mode="fix-cards"
+          >
+            カード内訳固定（横軸: 手札枚数 X）
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="graph-tab-hand"
+            class="graph-tab"
+            aria-selected="false"
+            data-graph-mode="fix-hand"
+          >
+            手札枚数固定（横軸: ハズレ枚数 M）
+          </button>
+        </div>
+
+        <!-- 指標切替＆選択値読み取りバー -->
+        <div class="graph-toolbar">
+          <div class="graph-metric-pills">
+            <button type="button" class="pill-btn graph-metric-btn active-pill" data-metric="p4">4回全成功 (p⁴)</button>
+            <button type="button" class="pill-btn graph-metric-btn" data-metric="p1">1回成功 (p)</button>
+          </div>
+          <div id="graph-readout" class="graph-readout num">
+            現在値: 手札 8枚 → 73.18%
+          </div>
+        </div>
+
+        <!-- SVGチャート本体 -->
+        <div class="chart-wrap">
+          <svg id="prob-chart-svg" viewBox="0 0 600 230" role="img" aria-label="条件変化による確率推移グラフ"></svg>
+        </div>
+
+        <div class="graph-legend">
+          <span class="legend-item"><span class="legend-dot current"></span>現在の設定値（グラフ上の点に触れると詳細表示）</span>
+        </div>
+      </section>
+
+      <!-- 8. 折りたたみ式：計算式と仕様メモ -->
       <details class="formula-panel">
         <summary>
           <span>計算式と仕様メモ（超幾何分布モデル）</span>

@@ -3,27 +3,22 @@
    白・グレー・黒のプレーンなモノトーン配色＋角丸なし設計
    ========================================================================== */
    :root {
-    /* 背景色（白〜ニュートラルライトグレー） */
     --bg-base: #fafafa;
     --bg-card: #ffffff;
     --bg-card-inner: #f4f4f5;
     --bg-hover: #e4e4e7;
   
-    /* 枠線 */
     --border-subtle: #e4e4e7;
     --border-strong: #18181b;
   
-    /* テキストカラー */
     --text-primary: #18181b;
     --text-secondary: #52525b;
     --text-muted: #71717a;
   
-    /* モノトーン強調カラー */
     --accent-main: #18181b;
     --accent-sub: #3f3f46;
     --accent-tint: #f4f4f5;
   
-    /* 余白と角丸（すべて直角） */
     --radius-lg: 0px;
     --radius-md: 0px;
     --radius-sm: 0px;
@@ -57,7 +52,6 @@
     overflow-x: hidden;
   }
   
-  /* 数字が変化しても横幅がガタつかない等幅数字設定 */
   .num {
     font-variant-numeric: tabular-nums;
   }
@@ -138,7 +132,7 @@
   }
   
   /* ==========================================================================
-     4. メインレイアウト（モバイル1列 → PC 2列グリッド）
+     4. メインレイアウト
      ========================================================================== */
   .main-container {
     flex: 1;
@@ -166,7 +160,6 @@
     gap: var(--gap-grid);
   }
   
-  /* 共通カードパネル（影をなくし細い枠線のみで区切る） */
   .panel {
     background-color: var(--bg-card);
     border: 1px solid var(--border-subtle);
@@ -179,6 +172,7 @@
     justify-content: space-between;
     gap: 8px;
     margin-bottom: 14px;
+    flex-wrap: wrap;
   }
   
   .panel-title {
@@ -234,7 +228,7 @@
   }
   
   /* ==========================================================================
-     6. パラメータ入力ブロック（ステッパー + 数値 + スライダー）
+     6. パラメータ入力ブロック
      ========================================================================== */
   .controls-list {
     display: flex;
@@ -390,7 +384,6 @@
     pointer-events: none;
   }
   
-  /* カスタムレンジスライダー */
   .range-slider {
     -webkit-appearance: none;
     appearance: none;
@@ -475,7 +468,6 @@
     width: 100%;
   }
   
-  /* 確定16点ライン到達時は黒反転で明確に強調 */
   .status-badge.deterministic {
     background-color: var(--accent-main);
     color: #ffffff;
@@ -558,7 +550,6 @@
     margin-left: 2px;
   }
   
-  /* サブ3指標（1回成功・期待ダメージ・3回以上成功） */
   .sub-kpi-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -587,7 +578,7 @@
   }
   
   /* ==========================================================================
-     9. 実戦判断サポート（Tactical Comparison Strip）
+     9. 実戦判断サポート
      ========================================================================== */
   .tactical-grid {
     display: grid;
@@ -637,7 +628,6 @@
     border: 1px solid #d4d4d8;
   }
   
-  /* プラス差分は黒反転、マイナス差分は白背景＋グレー文字で区別 */
   .delta-pill.pos {
     background-color: var(--accent-main);
     border-color: var(--accent-main);
@@ -740,7 +730,104 @@
   }
   
   /* ==========================================================================
-     11. 折りたたみ式：計算式と仕様メモ
+     11. 確率推移グラフ（手札固定 / カード内訳固定）
+     ========================================================================== */
+  .graph-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    background-color: var(--bg-card-inner);
+    padding: 4px;
+    border: 1px solid var(--border-subtle);
+    margin-bottom: 12px;
+  }
+  
+  .graph-tab {
+    min-height: 36px;
+    padding: 6px 8px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    line-height: 1.25;
+  }
+  
+  .graph-tab:hover:not(.active) {
+    color: var(--text-primary);
+    background-color: var(--bg-hover);
+  }
+  
+  .graph-tab.active {
+    background-color: var(--accent-main);
+    color: #ffffff;
+  }
+  
+  .graph-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  
+  .graph-metric-pills {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  
+  .graph-readout {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    background-color: var(--bg-card-inner);
+    border: 1px solid var(--border-subtle);
+    padding: 4px 10px;
+  }
+  
+  .chart-wrap {
+    width: 100%;
+    background-color: var(--bg-base);
+    border: 1px solid var(--border-subtle);
+    padding: 6px 4px 2px;
+  }
+  
+  #prob-chart-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    user-select: none;
+  }
+  
+  .graph-legend {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+  }
+  
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  
+  .legend-dot.current {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    background-color: var(--accent-main);
+  }
+  
+  /* ==========================================================================
+     12. 折りたたみ式：計算式と仕様メモ
      ========================================================================== */
   details.formula-panel {
     background-color: var(--bg-card);
@@ -782,4 +869,41 @@
     padding: 14px var(--space-card) var(--space-card);
     border-top: 1px solid var(--border-subtle);
     font-size: 0.8rem;
-    color: var(--
+    color: var(--text-secondary);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .formula-code {
+    background-color: var(--bg-card-inner);
+    border: 1px solid var(--border-subtle);
+    padding: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.76rem;
+    color: var(--text-primary);
+    overflow-x: auto;
+    line-height: 1.6;
+  }
+  
+  .formula-notes {
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.76rem;
+    color: var(--text-muted);
+  }
+  
+  /* ==========================================================================
+     13. フッター
+     ========================================================================== */
+  .app-footer {
+    max-width: 1060px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 14px 16px 24px;
+    text-align: center;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+  }
