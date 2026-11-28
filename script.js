@@ -68,7 +68,7 @@ const DEFAULT_STATE = {
   mode: '1axis',
   x: 8,
   '1axis': { k1: 16, m: 9 },
-  '2axis': { k1: 12, k2: 10, m: 3 },
+  '2axis': { k1: 21, k2: 10, m: 9 },
   graphMode: 'fix-cards', // 'fix-cards' | 'fix-hand'
   graphMetric: 'p4'       // 'p4' | 'p1'
 };
