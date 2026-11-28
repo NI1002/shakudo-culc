@@ -907,3 +907,115 @@
     font-size: 0.72rem;
     color: var(--text-muted);
   }
+/* ==========================================================================
+   ボックス高さ・余白の一括調整コントロール
+   ========================================================================== */
+:root {
+  --space-card: 14px;      /* 外側パネルの上下左右余白（元の値: 20px） */
+  --space-box: 10px;       /* 内側ボックスの上下余白（元の値: 14px） */
+  --gap-grid: 12px;        /* パネル・ボックス間の隙間（元の値: 18px〜22px） */
+  --control-height: 36px;  /* 入力欄・＋/−ボタン・タブの高さ（元の値: 44px） */
+}
+
+/* 外側パネル */
+.panel,
+.hero-kpi-card {
+  padding: var(--space-card);
+}
+
+/* パネル・カラム間の縦の隙間 */
+.main-container,
+.column-stack {
+  gap: var(--gap-grid);
+}
+
+/* 内側ボックスの余白と間隔 */
+.controls-list {
+  gap: var(--space-box);
+  margin-top: var(--space-box);
+}
+
+.control-box,
+.summary-strip {
+  padding: var(--space-box);
+}
+
+.sub-kpi-box,
+.tactical-card {
+  padding: calc(var(--space-box) - 2px) var(--space-box);
+}
+
+.stepper-row {
+  margin-bottom: calc(var(--space-box) - 2px);
+}
+
+/* ボタン・入力欄・タブの高さ */
+.mode-tab {
+  min-height: var(--control-height);
+}
+
+.step-btn,
+.num-input {
+  height: var(--control-height);
+}
+
+/* 折りたたみ数式パネルの見出し余白 */
+details.formula-panel summary {
+  padding: var(--space-box) var(--space-card);
+}
+/* ==========================================================================
+   ボックス高さ・余白の一括調整コントロール
+   ========================================================================== */
+   :root {
+    --space-card: 10px;      /* 外側パネルの上下左右余白（元の値: 20px） */
+    --space-box: 10px;       /* 内側ボックスの上下余白（元の値: 14px） */
+    --gap-grid: 8px;        /* パネル・ボックス間の隙間（元の値: 18px〜22px） */
+    --control-height: 32px;  /* 入力欄・＋/−ボタン・タブの高さ（元の値: 44px） */
+  }
+  
+  /* 外側パネル */
+  .panel,
+  .hero-kpi-card {
+    padding: var(--space-card);
+  }
+  
+  /* パネル・カラム間の縦の隙間 */
+  .main-container,
+  .column-stack {
+    gap: var(--gap-grid);
+  }
+  
+  /* 内側ボックスの余白と間隔 */
+  .controls-list {
+    gap: var(--space-box);
+    margin-top: var(--space-box);
+  }
+  
+  .control-box,
+  .summary-strip {
+    padding: var(--space-box);
+  }
+  
+  .sub-kpi-box,
+  .tactical-card {
+    padding: calc(var(--space-box) - 2px) var(--space-box);
+  }
+  
+  .stepper-row {
+    margin-bottom: calc(var(--space-box) - 2px);
+  }
+  
+  /* ボタン・入力欄・タブの高さ */
+  .mode-tab {
+    min-height: var(--control-height);
+  }
+  
+  .step-btn,
+  .num-input {
+    height: var(--control-height);
+  }
+  
+  /* 折りたたみ数式パネルの見出し余白 */
+  details.formula-panel summary {
+    padding: var(--space-box) var(--space-card);
+  }
